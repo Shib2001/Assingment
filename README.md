@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+these are the changes i made for the assingment questions 
 
-## Getting Started
 
-First, run the development server:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+for the Part 1: Debugging and inital setup 
 
-## Learn More
 
-To learn more about Next.js, take a look at the following resources:
+(1). Server side rendering Bug 
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+I fixed the SSR bug by converting page.js from an app-style client wrapper to a proper App Router server component that simply renders the product grid. The global layout and context are already handled in layout.js.
+The home page now renders on the server correctly without duplicating Header/CartProvider.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-## Deploy on Vercel
+(2). Component Synchronization Bug
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+I wired the color and size state so they stay in sync. Now, the sizes list recalculates for the selected color, and the chosen size resets whenever you pick a different color. Both color and size are validated before adding to cart.
+This addresses 1.2 and removes the bugs marked as 1, 2, 5, and 6 in ProductDetailsWrapper.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+
+
+
+for the Part 2: Feature Implementation
+
+
+(3)."Recently Viewed" Component
+
+Writing the current product into localStorage when a product page is viewed.
+Reading the last three unique products from localStorage in RecentlyViewed and rendering them.
+For simplicity, I'll force RecentlyViewed to remount per product view to pick up the latest storage state. Then I'll run a quick lint check on the edited files.
+
+
+
+(4). "Add to Cart" Functionality
+
+ I Changed the product card button to add the first variant’s color and its first size from the product data. It uses the existing CartContext.addToCart, which persists to localStorage and updates the header badge.  Adding from the grid now creates valid cart items, and the header count updates immediately and persists across refresh.
+
+
+
+
+
+for the Part 3: Performance Enhancements
+
+
+
+(5). Image Optimization
+
+Replaced plain img tags with optimized Image in ProductDetails, ProductCard, and RecentlyViewed, with proper alt, sizes, and dimensions.
+Allowed remote images from placehold.co in next.config.mjs to enable Next Image optimization.
+WE can now get lazy-loading, responsive sizing, and automatic optimization for product images.
+
+
+
+(6). Client-Side Caching
+
+Added a tiny client-side cache with a 5‑minute TTL using localStorage.
+New component: ProductDetailsLoader.jsx
+Checks localStorage for the product by id.
+If a fresh copy exists (saved within the last 5 minutes), it uses that immediately.
+Otherwise, it fetches via fetchProductById, then saves it to the cache with a timestamp.
+Shows a small “Loading product...” state while fetching; shows an error if not found.
+Updated page.jsx to render ProductDetailsLoader instead of fetching directly.
